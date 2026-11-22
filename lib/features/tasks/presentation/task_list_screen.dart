@@ -9,11 +9,31 @@ class TaskListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tasks = context.watch<TasksViewModel>().tasks;
+    final viewModel = context.watch<TasksViewModel>();
+    final tasks = viewModel.tasks;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mis tareas')),
-      body: ListView.builder(
+    Widget body;
+    if (viewModel.isLoading && tasks.isEmpty) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (viewModel.errorMessage != null && tasks.isEmpty) {
+      body = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(viewModel.errorMessage!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => context.read<TasksViewModel>().loadTasks(),
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      body = ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: tasks.length,
         itemBuilder: (context, index) {
@@ -32,7 +52,12 @@ class TaskListScreen extends StatelessWidget {
             ),
           );
         },
-      ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mis tareas')),
+      body: body,
     );
   }
 }

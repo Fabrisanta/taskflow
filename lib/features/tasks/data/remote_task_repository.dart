@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 
+import '../../../core/task_failure.dart';
 import '../domain/task.dart';
 import 'task_api_service.dart';
 import 'task_repository.dart';
@@ -9,9 +11,28 @@ class RemoteTaskRepository implements TaskRepository {
   final TaskApiService _apiService;
   List<Task> _tasks = [];
 
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
+        throw const TaskFailure('El servidor tardó demasiado.');
+      }
+      if (error.response?.statusCode != null) {
+        throw TaskFailure(
+          'La API respondió con HTTP ${error.response!.statusCode}.',
+        );
+      }
+      throw const TaskFailure('Revisa tu conexión a internet.');
+    } on FormatException {
+      throw const TaskFailure('La API devolvió datos inesperados.');
+    }
+  }
+
   @override
   Future<List<Task>> getTasks() async {
-    _tasks = await _apiService.getTasks();
+    _tasks = await _guard(() => _apiService.getTasks());
     return List.unmodifiable(_tasks);
   }
 
@@ -28,7 +49,7 @@ class RemoteTaskRepository implements TaskRepository {
     String description,
     String priority,
   ) async {
-    final response = await _apiService.createTask(title);
+    final response = await _guard(() => _apiService.createTask(title));
 
     final task = Task(
       id: response.id,
@@ -45,13 +66,13 @@ class RemoteTaskRepository implements TaskRepository {
 
   @override
   Future<void> updateTask(Task task) async {
-    await _apiService.updateTask(task);
+    await _guard(() => _apiService.updateTask(task));
     save(task);
   }
 
   @override
   Future<void> deleteTask(int id) async {
-    await _apiService.deleteTask(id);
+    await _guard(() => _apiService.deleteTask(id));
     _tasks = _tasks.where((task) => task.id != id).toList();
   }
 }

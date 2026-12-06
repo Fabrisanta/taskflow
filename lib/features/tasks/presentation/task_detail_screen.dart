@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -21,9 +20,7 @@ class TaskDetailScreen extends StatelessWidget {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Título de la tarea',
-          ),
+          decoration: const InputDecoration(labelText: 'Título de la tarea'),
         ),
         actions: [
           TextButton(
@@ -60,9 +57,8 @@ class TaskDetailScreen extends StatelessWidget {
       await context.read<TasksViewModel>().updateTask(updatedTask);
 
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tarea actualizada')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Tarea actualizada')));
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -96,9 +92,8 @@ class TaskDetailScreen extends StatelessWidget {
       await context.read<TasksViewModel>().deleteTask(task.id);
 
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tarea eliminada')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Tarea eliminada')));
       context.pop();
     } catch (error) {
       if (!context.mounted) return;
@@ -144,9 +139,7 @@ class TaskDetailScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text('Prioridad: ${task.priority}'),
                 Text(
-                  task.isCompleted
-                      ? 'Estado: completada'
-                      : 'Estado: pendiente',
+                  task.isCompleted ? 'Estado: completada' : 'Estado: pendiente',
                 ),
                 Text('Usuario: ${task.userId}'),
                 const SizedBox(height: 24),

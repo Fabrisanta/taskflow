@@ -12,4 +12,3 @@ class UserPreferences {
     await _preferences.setString(_nameKey, name.trim());
   }
 }
-

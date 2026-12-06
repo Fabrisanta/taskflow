@@ -24,6 +24,11 @@ class TaskListScreen extends StatelessWidget {
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
           ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.settings),
+          ),
         ],
       ),
       body: _buildBody(context, viewModel),
@@ -42,17 +47,20 @@ class TaskListScreen extends StatelessWidget {
                   );
 
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('Tarea creada')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Tarea creada')),
+                  );
                 } on TaskFailure catch (failure) {
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(failure.message)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(failure.message)),
+                  );
                 } catch (error) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('No se pudo crear la tarea')),
+                    const SnackBar(
+                      content: Text('No se pudo crear la tarea'),
+                    ),
                   );
                 }
               },

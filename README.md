@@ -43,3 +43,13 @@ Cómo se provocó cada caso:
 Al volver a encender el Wi-Fi y pulsar Reintentar, la lista se recupera sin reiniciar la app.
 
 Para evitar envíos repetidos, el ViewModel usa la bandera `isSaving` en crear, editar y eliminar: si ya hay un guardado en curso, ignora el segundo toque.
+
+## Preferencias de usuario
+
+TaskFlow guarda el nombre del usuario con `shared_preferences`, mediante la clase `UserPreferences` (`lib/core/user_preferences.dart`), y lo muestra en la pantalla de Configuración (`/settings`), a la que se llega con el icono de engranaje de la lista.
+
+- Si todavía no hay nada guardado, el nombre inicial es "Estudiante".
+- Al pulsar Guardar, el nombre se guarda con la clave `user_name` y aparece el aviso "Nombre guardado".
+- Al cerrar y volver a abrir la app, la pantalla de Configuración muestra el nombre guardado.
+
+Es una **preferencia local del dispositivo**, no una sesión autenticada: no hay inicio de sesión ni cuenta de usuario, y no se guardan contraseñas ni tokens.

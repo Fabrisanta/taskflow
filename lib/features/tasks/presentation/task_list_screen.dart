@@ -207,17 +207,25 @@ class _TaskListScreenState extends State<TaskListScreen> {
                     itemCount: visibleTasks.length,
                     itemBuilder: (context, index) {
                       final task = visibleTasks[index];
-                      return Card(
-                        child: ListTile(
-                          leading: Icon(
-                            task.isCompleted
-                                ? Icons.check_circle
-                                : Icons.radio_button_unchecked,
+                      final statusLabel =
+                          task.isCompleted ? 'Completada' : 'Pendiente';
+                      return Semantics(
+                        label:
+                            'Tarea: ${task.title}. Estado: $statusLabel. Prioridad: ${task.priority}.',
+                        button: true,
+                        child: Card(
+                          child: ListTile(
+                            leading: Icon(
+                              task.isCompleted
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                              semanticLabel: statusLabel,
+                            ),
+                            title: Text(task.title),
+                            subtitle: Text('Prioridad: ${task.priority}'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.push('/task/${task.id}'),
                           ),
-                          title: Text(task.title),
-                          subtitle: Text('Prioridad: ${task.priority}'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push('/task/${task.id}'),
                         ),
                       );
                     },

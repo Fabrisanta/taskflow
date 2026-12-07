@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-
 import '../../../core/task_failure.dart';
 import '../data/task_repository.dart';
 import '../domain/task.dart';
@@ -8,16 +7,45 @@ class TasksViewModel extends ChangeNotifier {
   TasksViewModel(this._repository);
 
   final TaskRepository _repository;
+
   List<Task> _tasks = [];
   bool isLoading = false;
   bool isSaving = false;
   String? errorMessage;
 
+  String query = '';
+  bool onlyPending = false;
+
   List<Task> get tasks => List.unmodifiable(_tasks);
   bool get isEmpty => !isLoading && errorMessage == null && _tasks.isEmpty;
 
+  List<Task> get visibleTasks => tasks.where((task) {
+        final matchesText = task.title.toLowerCase().contains(
+              query.trim().toLowerCase(),
+            );
+        final matchesState = !onlyPending || !task.isCompleted;
+        return matchesText && matchesState;
+      }).toList();
+
+  void setQuery(String value) {
+    query = value;
+    notifyListeners();
+  }
+
+  void setOnlyPending(bool value) {
+    onlyPending = value;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    query = '';
+    onlyPending = false;
+    notifyListeners();
+  }
+
   Future<void> loadTasks() async {
     if (isLoading) return;
+
     isLoading = true;
     errorMessage = null;
     notifyListeners();
@@ -63,8 +91,10 @@ class TasksViewModel extends ChangeNotifier {
     String priority,
   ) async {
     if (isSaving) return;
+
     isSaving = true;
     notifyListeners();
+
     try {
       final created = await _repository.createTask(
         title,
@@ -80,8 +110,10 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<void> updateTask(Task task) async {
     if (isSaving) return;
+
     isSaving = true;
     notifyListeners();
+
     try {
       await _repository.updateTask(task);
       _tasks = [
@@ -96,8 +128,10 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<void> deleteTask(int id) async {
     if (isSaving) return;
+
     isSaving = true;
     notifyListeners();
+
     try {
       await _repository.deleteTask(id);
       _tasks = _tasks.where((task) => task.id != id).toList();

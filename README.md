@@ -1,55 +1,140 @@
+
 # TaskFlow
 
-Aplicación desarrollada en Flutter para gestionar tareas y practicar estados de red, navegación y validación de formularios.
+TaskFlow es una aplicación desarrollada con Flutter para gestionar tareas. Su propósito es practicar el consumo de servicios web, la navegación entre pantallas, la validación de formularios y el manejo de diferentes estados de una aplicación.
+
+## Requisitos
+
+Para ejecutar el proyecto se necesita:
+
+- Flutter SDK.
+- Android SDK.
+- Visual Studio Code o Android Studio.
+- Un emulador, teléfono Android o navegador compatible.
+
+## Instalación y ejecución
+
+Clonar o descargar el repositorio y abrir la carpeta del proyecto.
+
+Ejecutar los siguientes comandos desde la terminal:
+
+```bash
+flutter pub get
+flutter run
+```
+
+Para ejecutar la aplicación en Chrome, seleccionar el navegador como dispositivo cuando Flutter lo solicite.
+
+## Arquitectura
+
+El proyecto utiliza una organización por capas para separar las responsabilidades:
+
+- **View:** muestra las pantallas y los elementos de la interfaz.
+- **ViewModel:** administra el estado y las acciones de la aplicación.
+- **Repository:** se encarga de obtener y administrar los datos.
+- **TaskApiService:** realiza las solicitudes HTTP al servicio externo.
+- **API:** proporciona los datos de las tareas.
+
+El flujo general es:
+
+`View → ViewModel → Repository → TaskApiService → API`
+
+### Organización del proyecto
+
+La carpeta `lib` contiene los archivos principales:
+
+- `app/`: configuración principal de la aplicación.
+- `core/`: temas, preferencias y manejo de errores.
+- `features/tasks/data/`: servicios y repositorios de tareas.
+- `features/tasks/domain/`: modelo de datos de las tareas.
+- `features/tasks/presentation/`: pantallas y ViewModel.
 
 ## Estados de la lista de tareas
 
-TaskFlow distingue cuatro situaciones al consultar la API:
+La pantalla principal contempla diferentes estados:
 
-- **Carga:** al iniciar la app o al pulsar Actualizar se muestra un indicador circular mientras la petición está pendiente. Para verlo, en Chrome (F12 → Network) elige "Slow 4G" y recarga.
-- **Éxito:** con internet y `userId = 2`, se muestran las tareas del usuario 2 y cada una abre su detalle.
-- **Vacío:** se provoca cambiando temporalmente `userId` a `9999` en `TaskApiService` y reiniciando la app. La API responde HTTP 200 con una lista vacía y aparece "Todavía no hay tareas para mostrar." con el botón Actualizar. Después se restauró `userId = 2`.
-- **Error:** se provoca apagando la conexión y pulsando el icono de refrescar. Aparece el mensaje del error con el botón Reintentar (ver la sección "Manejo de errores").
-- **Reintentar:** al recuperar la conexión y pulsar Reintentar, la lista se recupera sin reiniciar la app.
+- **Carga:** muestra que se están obteniendo las tareas.
+- **Éxito:** presenta las tareas obtenidas desde la API utilizando el usuario 2.
+- **Vacío:** permite comprobar una lista sin resultados utilizando el usuario 9999.
+- **Error:** informa cuando ocurre un problema de conexión o consulta.
+- **Reintentar:** permite realizar nuevamente la solicitud cuando ocurre un error.
 
-Vacío y error son distintos: una lista vacía es una respuesta válida del servidor; un error significa que no se pudo obtener la información.
+## Formulario de tareas
 
-## Formulario de tareas (`/new`)
+El formulario permite crear y editar tareas desde la ruta `/new` y las pantallas correspondientes.
 
-Desde la vista principal se puede abrir la pantalla **Nueva tarea** mediante el botón **+ Nueva tarea**, navegando a la ruta `/new`.
+Las validaciones incluyen:
 
-### Validaciones y comportamiento
-- **Título obligatorio:** si el campo está vacío, bloquea el envío y pide escribir un título antes de guardar.
-- **Longitud mínima:** si tiene menos de 3 caracteres, solicita ingresar al menos 3 caracteres.
-- **Estado válido:** cuando cumple con las reglas del título, el formulario devuelve el borrador a la lista.
-- **Fecha límite opcional:** permite seleccionar una fecha mediante `showDatePicker` o dejarla sin asignar sin impedir guardar.
-
-Las operaciones de crear, editar y eliminar se envían a JSONPlaceholder, una API de práctica que simula los cambios pero no los guarda de forma permanente.
+- El título es obligatorio.
+- El título debe tener al menos 3 caracteres.
+- El estado de la tarea debe ser válido.
+- La fecha límite es opcional.
 
 ## Manejo de errores
 
-TaskFlow traduce los errores de Dio a mensajes comprensibles mediante `TaskFailure`, definida en `lib/core/task_failure.dart`. La traducción se hace en `RemoteTaskRepository` y el ViewModel muestra el mensaje con el botón Reintentar.
+La aplicación utiliza `TaskFailure`, ubicado en `lib/core/task_failure.dart`, para representar los errores que pueden ocurrir durante las solicitudes.
 
-- **Espera agotada:** "El servidor tardó demasiado." (límite de 10 segundos).
-- **Sin conexión:** "Revisa tu conexión a internet."
-- **Respuesta HTTP de error:** "La API respondió con HTTP 404." (con el código recibido).
-- **Datos inesperados:** "La API devolvió datos inesperados."
+El repositorio remoto transforma los errores de Dio en mensajes comprensibles para el usuario.
 
-Cómo se provocó cada caso:
+Se contemplan situaciones como:
 
-- Apagando el Wi-Fi y pulsando el icono de actualizar, lo que produjo el error de espera agotada.
-- Cambiando temporalmente la ruta `/todos` por `/ruta-inexistente` en `getTasks`, lo que produjo el error HTTP 404. Después se restauró la ruta.
+- Tiempo de espera agotado.
+- Falta de conexión.
+- Errores HTTP.
+- Datos inesperados.
 
-Al volver a encender el Wi-Fi y pulsar Reintentar, la lista se recupera sin reiniciar la app.
-
-Para evitar envíos repetidos, el ViewModel usa la bandera `isSaving` en crear, editar y eliminar: si ya hay un guardado en curso, ignora el segundo toque.
+Cuando ocurre un error durante el guardado, la aplicación informa el resultado de la operación mediante el estado `isSaving` y los mensajes correspondientes.
 
 ## Preferencias de usuario
 
-TaskFlow guarda el nombre del usuario con `shared_preferences`, mediante la clase `UserPreferences` (`lib/core/user_preferences.dart`), y lo muestra en la pantalla de Configuración (`/settings`), a la que se llega con el icono de engranaje de la lista.
+TaskFlow utiliza `shared_preferences` para guardar preferencias localmente.
 
-- Si todavía no hay nada guardado, el nombre inicial es "Estudiante".
-- Al pulsar Guardar, el nombre se guarda con la clave `user_name` y aparece el aviso "Nombre guardado".
-- Al cerrar y volver a abrir la app, la pantalla de Configuración muestra el nombre guardado.
+La configuración se encuentra en:
 
-Es una **preferencia local del dispositivo**, no una sesión autenticada: no hay inicio de sesión ni cuenta de usuario, y no se guardan contraseñas ni tokens.
+- `lib/core/user_preferences.dart`
+- `lib/core/settings_screen.dart`
+
+El usuario puede modificar su nombre desde la pantalla de configuración. El nombre predeterminado es "Estudiante" y se guarda utilizando la clave `user_name`.
+
+## API y limitaciones
+
+La aplicación utiliza JSONPlaceholder como servicio externo:
+
+**URL base:**
+
+`https://jsonplaceholder.typicode.com`
+
+Se utilizan operaciones HTTP para trabajar con las tareas:
+
+- **GET:** consultar las tareas.
+- **POST:** crear una tarea.
+- **PATCH:** actualizar una tarea.
+- **DELETE:** eliminar una tarea.
+
+**Limitación importante:**
+
+JSONPlaceholder es una API de prueba. Por esta razón, las operaciones de creación, edición y eliminación simulan los cambios, pero no los guardan permanentemente en el servidor. Al volver a consultar los datos, pueden aparecer los valores originales.
+
+## Pruebas y análisis de calidad
+
+Para comprobar el funcionamiento y la calidad del proyecto se utilizan los siguientes comandos:
+
+```bash
+dart format lib test
+flutter analyze
+flutter test
+```
+
+- `dart format`: organiza el formato del código.
+- `flutter analyze`: identifica posibles problemas en el código.
+- `flutter test`: ejecuta las pruebas automatizadas del proyecto.
+
+## Capturas de pantalla
+
+Se pueden incluir evidencias del funcionamiento de TaskFlow:
+
+- Pantalla principal con la lista de tareas.
+- Pantalla de detalle de una tarea.
+- Formulario para crear o editar tareas.
+- Manejo de errores y opción de reintentar.
+- Pantalla de preferencias del usuario.

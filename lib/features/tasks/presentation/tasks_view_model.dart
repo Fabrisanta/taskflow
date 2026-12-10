@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../../core/task_failure.dart';
 import '../data/task_repository.dart';
 import '../domain/task.dart';
@@ -20,12 +21,12 @@ class TasksViewModel extends ChangeNotifier {
   bool get isEmpty => !isLoading && errorMessage == null && _tasks.isEmpty;
 
   List<Task> get visibleTasks => tasks.where((task) {
-        final matchesText = task.title.toLowerCase().contains(
-              query.trim().toLowerCase(),
-            );
-        final matchesState = !onlyPending || !task.isCompleted;
-        return matchesText && matchesState;
-      }).toList();
+    final matchesText = task.title.toLowerCase().contains(
+      query.trim().toLowerCase(),
+    );
+    final matchesState = !onlyPending || !task.isCompleted;
+    return matchesText && matchesState;
+  }).toList();
 
   void setQuery(String value) {
     query = value;

@@ -67,20 +67,17 @@ class _TaskListScreenState extends State<TaskListScreen> {
                   );
 
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Tarea creada')),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Tarea creada')));
                 } on TaskFailure catch (failure) {
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(failure.message)),
-                  );
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(failure.message)));
                 } catch (error) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('No se pudo crear la tarea'),
-                    ),
+                    const SnackBar(content: Text('No se pudo crear la tarea')),
                   );
                 }
               },
@@ -160,9 +157,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                   FilterChip(
                     label: const Text('Solo pendientes'),
                     selected: viewModel.onlyPending,
-                    onSelected: (selected) => context
-                        .read<TasksViewModel>()
-                        .setOnlyPending(selected),
+                    onSelected: (selected) =>
+                        context.read<TasksViewModel>().setOnlyPending(selected),
                   ),
                   const Spacer(),
                   if (hasActiveFilters)
@@ -207,8 +203,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                     itemCount: visibleTasks.length,
                     itemBuilder: (context, index) {
                       final task = visibleTasks[index];
-                      final statusLabel =
-                          task.isCompleted ? 'Completada' : 'Pendiente';
+                      final statusLabel = task.isCompleted
+                          ? 'Completada'
+                          : 'Pendiente';
                       return Semantics(
                         label:
                             'Tarea: ${task.title}. Estado: $statusLabel. Prioridad: ${task.priority}.',

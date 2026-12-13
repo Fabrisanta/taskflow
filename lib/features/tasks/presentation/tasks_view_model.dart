@@ -8,7 +8,6 @@ class TasksViewModel extends ChangeNotifier {
   TasksViewModel(this._repository);
 
   final TaskRepository _repository;
-
   List<Task> _tasks = [];
   bool isLoading = false;
   bool isSaving = false;
@@ -46,7 +45,6 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<void> loadTasks() async {
     if (isLoading) return;
-
     isLoading = true;
     errorMessage = null;
     notifyListeners();
@@ -92,10 +90,8 @@ class TasksViewModel extends ChangeNotifier {
     String priority,
   ) async {
     if (isSaving) return;
-
     isSaving = true;
     notifyListeners();
-
     try {
       final created = await _repository.createTask(
         title,
@@ -111,10 +107,8 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<void> updateTask(Task task) async {
     if (isSaving) return;
-
     isSaving = true;
     notifyListeners();
-
     try {
       await _repository.updateTask(task);
       _tasks = [
@@ -129,10 +123,8 @@ class TasksViewModel extends ChangeNotifier {
 
   Future<void> deleteTask(int id) async {
     if (isSaving) return;
-
     isSaving = true;
     notifyListeners();
-
     try {
       await _repository.deleteTask(id);
       _tasks = _tasks.where((task) => task.id != id).toList();
